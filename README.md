@@ -1,50 +1,50 @@
-# Delhi Supersonic
+# 델리 초음속 · Delhi Supersonic
 
-Fly a Su-57 at Mach 1 over Delhi, in the browser. By day, dusk, night or dawn.
+인디라 간디 국제공항에서 이륙해 델리의 명소를 지나가는 브라우저 비행 게임입니다. [karikay18/delhi-supersonic](https://github.com/karikay18/delhi-supersonic)의 비공식 한국어판이며 [원작 README](README.en.md)를 보존했습니다. 델리의 실제 지도나 실기 훈련을 대신하지 않습니다.
 
-Everything is made in code: the jet, the city, the monuments, the textures and the sounds. There are no downloaded models, maps or images.
+## 모드와 조작
 
-## Fly it locally
+| 모드 | 설명 |
+| --- | --- |
+| 비행 훈련 | 기초 조작부터 카메라 변경까지 12단계 |
+| 이륙 | 활주로에서 시작해 가속 후 이륙 |
+| 도시 상공 | 델리 위에서 자유 비행 |
+| 명소 레이스 | 명소 위 링 8개를 순서대로 통과하는 기록 도전 |
+| 착륙 | 29L 활주로 진입 및 제동 연습 |
+
+`S/W` 기수 올리기·내리기, `A/D` 좌우 기울이기, `Q/E` 방향타, `R/F` 출력, `Tab` 애프터버너, `G/V/B` 착륙장치·플랩·공기 브레이크, `Space` 바퀴 제동, `C` 또는 `1~9` 카메라, `T` 시간대, `N` HUD, `M` 음소거, `P/Esc` 일시 정지입니다.
+
+## 구현된 시스템 상세
+
+- **비행과 착륙:** 6자유도 비행 모델을 120 Hz로 갱신합니다. 공기역학·엔진 추력·플랩·기어·제동이 움직임에 영향을 주고, 무리한 착지나 지면 충돌은 비행을 끝냅니다. 제한기를 끄거나 켤 수 있습니다.
+- **훈련과 항법:** 훈련은 키 누름, 속도, 지상고, 기울기 등을 실제 상태에서 읽습니다. HUD에 방위, 속도, 고도, 마하, 출력, 연료, 경고와 지도가 표시됩니다. 명소 레이스 최고 기록과 훈련 완료 여부는 브라우저 로컬 저장소에 남습니다.
+- **도시와 날씨 조명:** 원작은 야무나강과 도로, 지형, 시가지, 활주로와 15곳의 명소를 코드로 만듭니다. 명소는 대략적인 실제 위치이고 일반 건물과 도로는 절차적으로 생성됩니다. 낮·밤·해질녘·새벽에는 하늘과 조명, 노출 및 가로등이 달라집니다.
+- **렌더링과 소리:** 9개 시점과 해상도·거리·그림자 품질 옵션을 제공합니다. 엔진·애프터버너·음속 돌파 효과 등은 Web Audio로 합성합니다. 관제 음성, 현지 간판, 일부 조종석 계기 약어는 원작 표기를 보존했습니다.
+
+## 기술 상세
+
+| 파일 | 담당 |
+| --- | --- |
+| `src/physics.js` | 대기, 양력, 조종 입력, 지면 접촉 |
+| `src/geo.js`, `src/plan.js` | 위·경도 기준 좌표, 고도 격자, 도시 배치 |
+| `src/world.js`, `src/landmarks.js` | 3D 지형·차량·건물·명소 및 텍스처 |
+| `src/jet.js`, `src/main.js` | 기체 조립, 시점, 모드, 훈련·레이스 진행 |
+| `src/hud.js`, `src/korean.js` | 캔버스 HUD와 한국어 표시 사전. 내부 이름과 모드 키는 유지 |
+| `src/audio.js` | 합성음과 브라우저 음성 기능 |
+
+Vite와 Three.js, Web Audio를 사용합니다. 2,001×2,001 높이 격자로부터 보간한 지면 높이를 물리에서 사용하고, 별도의 2D 캔버스가 3D 위 HUD와 미니맵을 그립니다. 한국어판 글꼴은 로컬로 포함했습니다.
+
+## 실행과 검증
 
 ```sh
-npm install
-npm run dev     # http://localhost:5180
-npm test        # flight physics tests
-npm run build
+npm ci
+npm test
+npm run dev
+npm run build -- --base=./
 ```
 
-New pilots get a 12-step lesson, in English and Hinglish, that ends with "READY TO FLY".
+원작 비행 물리 시험 10개와 상대 경로 정적 빌드는 통과했습니다. PC 크기의 브라우저에서 한국어 시작 화면과 시작 버튼 활성화를 확인했습니다. 테스트용 소프트웨어 WebGL에서 셰이더 오류와 그래픽 문맥 손실이 발생해 3D 화면과 이륙 조작은 검증하지 못했습니다. 키보드와 GPU를 지원하는 최신 PC 브라우저를 권장합니다. 화면을 직접 검증할 수 없는 상태에서 스크린샷을 대신 올리지 않았습니다.
 
-## Controls
+## 라이선스
 
-| Key | Action |
-|---|---|
-| S / W | Pull up / push down |
-| A / D | Roll |
-| Q / E | Rudder |
-| R / F | Throttle up / down |
-| Tab | Afterburner |
-| G, V, B | Gear, flaps, airbrake |
-| Space | Wheel brakes |
-| 1–9, C | Cameras |
-| T | Time of day |
-| N, M, P | HUD, mute, pause |
-
-## How it works
-
-- `src/physics.js`: 6-degree-of-freedom flight model at 120 Hz, with fly-by-wire
-- `src/plan.js`: the plan of Delhi, written in code: districts, roads, parks and the Yamuna
-- `src/world.js`: ground, buildings, street lights, traffic and trees, streamed around the jet
-- `src/landmarks.js`: 15 landmarks, including Qutub Minar, India Gate, the Red Fort and the Lotus Temple
-- `src/jet.js`: the aircraft, with moving control surfaces, landing gear and nozzles
-- `src/audio.js`: engine, sonic boom and radio, synthesised with Web Audio
-
-Built with [three.js](https://threejs.org) and Vite, using Claude Opus 5.6 in Claude Code.
-
-## Good to know
-
-This is a game, not a map or a trainer. Landmarks are at approximately their real positions, but ordinary streets and buildings are generated, and the flight model is an approximation. It is not affiliated with any aircraft maker, air force or government. It runs best on a computer with a keyboard and a recent GPU.
-
-## License
-
-[MIT](LICENSE)
+원작 [MIT](LICENSE). 한국어 폰트는 [SIL OFL](fonts/OFL-NotoSansKR.txt)입니다.
