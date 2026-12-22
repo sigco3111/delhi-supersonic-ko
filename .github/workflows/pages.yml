@@ -1,0 +1,65 @@
+name: Korean GitHub Pages
+on: workflow_dispatch
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.repository == 'sigco3111/delhi-supersonic-ko' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      source: ${{ steps.source.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and apply the Korean source patch
+        id: source
+        run: |
+          set -euo pipefail
+          base=309d32bb1a1d7c9369f28de5d77ae4b39204280e
+          patch=delhi-ko-source-import.patch
+          git merge-base --is-ancestor "$base" HEAD
+          expected_history=$'.github/workflows/pages.yml\ndelhi-ko-source-import.patch'
+          test "$(git diff --name-only "$base" HEAD | LC_ALL=C sort)" = "$expected_history"
+          printf '%s  %s\n' '50fc945f9e566e42c527a999487c402413c20fa4320f53b0b0c4b8261368338f' "$patch" | sha256sum -c -
+          git apply --check --index "$patch"
+          git apply --index "$patch"
+          git rm "$patch"
+          expected=$'README.en.md\nREADME.md\ndelhi-ko-source-import.patch\nfonts/OFL-NotoSansKR.txt\nfonts/korean.woff2\nindex.html\nsrc/hud.js\nsrc/korean.js\nsrc/main.js'
+          test "$(git diff --cached --name-only | LC_ALL=C sort)" = "$expected"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m 'Add the Korean edition'
+          git push origin HEAD:refs/heads/main
+          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: import
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.import.outputs.source }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build -- --base=./
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: deploy
